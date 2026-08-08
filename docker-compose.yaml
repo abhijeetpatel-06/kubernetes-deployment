@@ -1,0 +1,27 @@
+version: "3.9"
+
+services:
+  backend:
+    build: ./backend
+    container_name: flaskp-backend
+    ports:
+      - "5000:5000"
+    networks:
+      - flaskp-net
+
+  frontend:
+    build: ./frontend
+    container_name: flaskp-frontend
+    ports:
+      - "3000:3000"
+    environment:
+      # Browser-facing URL for the Flask backend (published port on host)
+      - BACKEND_PUBLIC_URL=http://localhost:5000
+    depends_on:
+      - backend
+    networks:
+      - flaskp-net
+
+networks:
+  flaskp-net:
+    driver: bridge
