@@ -1,32 +1,46 @@
 apiVersion: apps/v1
 kind: Deployment
-
 metadata:
-  name: express-frontend
-
+  name: frontend-deployment
+  labels:
+    app: frontend
 spec:
   replicas: 1
-
   selector:
     matchLabels:
-      app: express-frontend
-
+      app: frontend
   template:
     metadata:
       labels:
-        app: express-frontend
-
+        app: frontend
     spec:
       containers:
-      - name: express-frontend
-
-        image: express-frontend:v1
-
-        imagePullPolicy: Never
-
-        ports:
-        - containerPort: 3000
-
-        env:
-        - name: BACKEND_URL
-          value: http://flask-backend-service:5000
+        - name: frontend
+          image: express-frontend:latest
+          imagePullPolicy: Never   # use the image built directly into Minikube's Docker daemon
+          ports:
+            - containerPort: 3000
+          env:
+            # Browser reaches the backend via `kubectl port-forward svc/backend-service 5000:5000`
+            # on localhost, so this stays as localhost:5000.
+            - name: API_BASE_URL
+              value: "http://localhost:5000"
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 3000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 3000
+            initialDelaySeconds: 10
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "256Mi"
