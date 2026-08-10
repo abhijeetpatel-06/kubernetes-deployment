@@ -1,46 +1,19 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: frontend-deployment
-  labels:
-    app: frontend
+name: express-frontend
 spec:
-  replicas: 1
-  selector:
-    matchLabels:
-      app: frontend
-  template:
-    metadata:
-      labels:
-        app: frontend
-    spec:
-      containers:
-        - name: frontend
-          image: express-frontend:latest
-          imagePullPolicy: Never   # use the image built directly into Minikube's Docker daemon
-          ports:
-            - containerPort: 3000
-          env:
-            # Browser reaches the backend via `kubectl port-forward svc/backend-service 5000:5000`
-            # on localhost, so this stays as localhost:5000.
-            - name: API_BASE_URL
-              value: "http://localhost:5000"
-          readinessProbe:
-            httpGet:
-              path: /health
-              port: 3000
-            initialDelaySeconds: 5
-            periodSeconds: 10
-          livenessProbe:
-            httpGet:
-              path: /health
-              port: 3000
-            initialDelaySeconds: 10
-            periodSeconds: 20
-          resources:
-            requests:
-              cpu: "100m"
-              memory: "128Mi"
-            limits:
-              cpu: "500m"
-              memory: "256Mi"
+replicas: 1
+selector:
+matchLabels:
+app: express-frontend
+template:
+metadata:
+labels:
+app: express-frontend
+spec:
+containers:
+- name: express-frontend
+image: express-frontend:latest
+ports:
+- containerPort: 3000

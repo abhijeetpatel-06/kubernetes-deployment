@@ -1,29 +1,26 @@
 const express = require("express");
 const path = require("path");
-const fs = require("fs");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-// In Kubernetes, the browser reaches the backend through
-// `kubectl port-forward svc/backend-service 5000:5000` on the host machine,
-// so the browser-side JS calls http://localhost:5000 directly.
-const API_BASE_URL = process.env.API_BASE_URL || "http://localhost:5000";
+// This is the URL the BROWSER will call directly (client-side fetch),
+// so it must be an address reachable from the user's machine, not the
+// internal docker-network service name. Default matches the port
+// docker-compose publishes for the backend on localhost.
+const BACKEND_PUBLIC_URL = process.env.BACKEND_PUBLIC_URL || "http://localhost:5000";
 
-app.get("/health", (req, res) => res.json({ status: "ok" }));
+app.set("view engine", "ejs");
+app.set("views", path.join(__dirname, "views"));
+app.use(express.static(path.join(__dirname, "public")));
+app.use(express.urlencoded({ extended: true }));
+app.use(express.json());
 
 app.get("/", (req, res) => {
-  const filePath = path.join(__dirname, "public", "index.html");
-  fs.readFile(filePath, "utf8", (err, html) => {
-    if (err) return res.status(500).send("Error loading page");
-    const rendered = html.replace("__API_BASE_URL__", API_BASE_URL);
-    res.send(rendered);
-  });
+  res.render("index", { backendUrl: BACKEND_PUBLIC_URL });
 });
 
-app.use(express.static(path.join(__dirname, "public")));
-
 app.listen(PORT, () => {
-  console.log(`Frontend listening on port ${PORT}`);
-  console.log(`API_BASE_URL = "${API_BASE_URL}"`);
+  console.log(`Frontend running at http://localhost:${PORT}`);
+  console.log(`Form will submit to backend at ${BACKEND_PUBLIC_URL}/submit`);
 });

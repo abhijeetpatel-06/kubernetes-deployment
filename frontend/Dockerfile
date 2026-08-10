@@ -1,9 +1,9 @@
-FROM node:18-slim
+FROM node:20-alpine
 
 WORKDIR /app
 
-COPY package*.json ./
-RUN npm install --omit=dev
+COPY package.json .
+RUN npm install --production
 
 COPY . .
 

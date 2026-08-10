@@ -1,14 +1,11 @@
 apiVersion: v1
 kind: Service
 metadata:
-  name: frontend-service
-  labels:
-    app: frontend
+name: express-frontend-service
 spec:
-  type: ClusterIP
-  selector:
-    app: frontend
-  ports:
-    - port: 3000
-      targetPort: 3000
-      protocol: TCP
+selector:
+app: express-frontend
+ports:
+- port: 3000
+targetPort: 3000
+type: NodePort
